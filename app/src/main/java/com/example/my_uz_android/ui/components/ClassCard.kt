@@ -32,7 +32,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.my_uz_android.R
@@ -211,41 +210,3 @@ fun ClassCard(
         }
     }
 }
-
-@Preview(showBackground = true, name = "ClassCard • HOME")
-@Composable
-private fun ClassCardHomePreview() {
-    MaterialTheme {
-        ClassCard(
-            classItem = sampleClassEntity(
-                subjectName = "Matematyka",
-                classType = "W",
-                date = LocalDate.now().toString(),
-                startTime = "08:00",
-                endTime = "09:30",
-                room = "A-101"
-            ),
-            type = ClassCardType.HOME,
-            showBadge = true
-        )
-    }
-}
-
-private fun sampleClassEntity(
-    subjectName: String,
-    classType: String,
-    date: String,
-    startTime: String,
-    endTime: String,
-    room: String?
-): ClassEntity = ClassEntity(
-    subjectName = subjectName,
-    classType = classType,
-    date = date,
-    startTime = startTime,
-    endTime = endTime,
-    room = room,
-    dayOfWeek = runCatching { LocalDate.parse(date).dayOfWeek.value }.getOrDefault(0),
-    groupCode = "",
-    subgroup = null
-)

@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -40,7 +39,6 @@ import com.example.my_uz_android.data.models.FavoriteEntity
 import com.example.my_uz_android.ui.components.EmptyStateMessage
 import com.example.my_uz_android.ui.components.SearchTopAppBar
 import com.example.my_uz_android.ui.screens.calendar.CalendarViewModel
-import com.example.my_uz_android.ui.theme.MyUZTheme
 import androidx.compose.ui.res.stringResource
 
 @Composable
@@ -242,54 +240,4 @@ fun SearchListItem(
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clickable(onClick = onClick)
     )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ScheduleSearchScreenResultsPreview() {
-    MyUZTheme {
-        ScheduleSearchContent(
-            uiState = SearchUiState(
-                searchQuery = "Kowalski",
-                searchResults = listOf(
-                    SearchResultItem("311-EA-ZI", "group", false, studyField = "Biznes elektroniczny"),
-                    SearchResultItem(
-                        "Jan Kowalski",
-                        "teacher",
-                        true,
-                        email = "j.kowalski@uz.zgora.pl",
-                        institute = "Instytut Informatyki"
-                    ),
-                    SearchResultItem(
-                        "Adam Kowal",
-                        "teacher",
-                        false,
-                        email = null,
-                        institute = "Wydział Mechaniczny"
-                    )
-                )
-            ),
-            onQueryChange = {},
-            onBackClick = {},
-            onItemClick = {},
-            onFavoriteClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ScheduleSearchScreenEmptyPreview() {
-    MyUZTheme {
-        ScheduleSearchContent(
-            uiState = SearchUiState(
-                searchQuery = "Zxcvbnm",
-                searchResults = emptyList()
-            ),
-            onQueryChange = {},
-            onBackClick = {},
-            onItemClick = {},
-            onFavoriteClick = {}
-        )
-    }
 }

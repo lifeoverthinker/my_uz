@@ -4,12 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.my_uz_android.R
 import com.example.my_uz_android.data.models.EventEntity
 import com.example.my_uz_android.ui.AppViewModelProvider
-import com.example.my_uz_android.ui.theme.MyUZTheme
 import com.example.my_uz_android.ui.theme.getAppBackgroundColor
 
 @Composable
@@ -67,23 +65,5 @@ fun EventDetailsContent(
                 isMultiline = true
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun EventDetailsContentPreview() {
-    MyUZTheme {
-        EventDetailsContent(
-            event = EventEntity(
-                id = 1,
-                title = "Dzień Otwarty Wydziału",
-                date = "Czwartek, 2 kwietnia 2026",
-                timeRange = "10:00 - 14:00",
-                location = "Budynek C, Aula Główna",
-                description = "Spotkania z prowadzącymi i prezentacja kierunków."
-            ),
-            onBackClick = {}
-        )
     }
 }

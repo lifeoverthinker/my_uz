@@ -53,7 +53,7 @@
     <string name="dzisiaj">Today</string>
     <string name="jutro">Tomorrow</string>
 
-    <!-- Index / Indeks -->
+    <!-- Index -->
     <string name="index_screen_title">Index</string>
     <string name="tab_grades">Grades</string>
     <string name="tab_absences">Absences</string>
@@ -80,13 +80,14 @@
     <string name="no_grades">No grades</string>
     <string name="add_grade">Add grade</string>
 
-    <!-- Szczegóły Oceny -->
+    <!-- Grade details -->
     <string name="grade_details_empty_title">No grade data</string>
     <string name="grade_details_empty_message">Failed to retrieve details for this grade.</string>
     <string name="activity_plus">Activity (+)</string>
     <string name="label_grade_single">Grade</string>
     <string name="label_points_activity">Points / Activity</string>
     <string name="grade_weight_format">Grade • Weight: %1$s</string>
+    <string name="grade_points_format">%1$s pts</string>
     <string name="label_subject_details">Subject</string>
     <string name="label_class_type_details">Class type</string>
     <string name="label_comment">Comment</string>
@@ -120,8 +121,12 @@
     <string name="chip_oral_answer">Oral answer</string>
     <string name="chip_report">Report</string>
     <string name="chip_other">Other</string>
+    <string name="placeholder_grade_title">e.g. Test 1</string>
+    <string name="placeholder_grade_comment">Additional information, notes...</string>
+    <string name="grade_activity_decrease">Decrease</string>
+    <string name="grade_activity_increase">Increase</string>
 
-    <!-- Nieobecności -->
+    <!-- Absences -->
     <string name="add_absence">Add absence</string>
     <string name="edit_limit">Change limit</string>
     <string name="edit_limit_message">Enter the maximum number of absences for these classes:</string>
@@ -137,7 +142,7 @@
     <string name="label_absence_date">Absence date</string>
     <string name="label_reason_optional">Reason / Note (optional)</string>
 
-    <!-- Dialogi -->
+    <!-- Dialogs -->
     <string name="delete_confirmation_title">Confirm deletion</string>
     <string name="delete_confirmation_message">Are you sure you want to delete this %1$s? These changes are irreversible.</string>
     <string name="item_type_grade">grade</string>
@@ -416,7 +421,7 @@
     <string name="drawer_teachers">Lecturers</string>
     <string name="drawer_no_favorite_teachers">No favorite instructors</string>
 
-    <!-- Missing EN keys filled from PL -->
+    <!-- Details -->
     <string name="btn_ok">OK</string>
     <string name="task_details_empty_title">No task data</string>
     <string name="task_details_empty_message">Failed to load details of this task.</string>

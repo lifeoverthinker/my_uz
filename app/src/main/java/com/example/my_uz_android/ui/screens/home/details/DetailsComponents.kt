@@ -9,14 +9,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.my_uz_android.R
-import com.example.my_uz_android.ui.components.TopAppBar
+import com.example.my_uz_android.ui.components.SheetSurface
+import com.example.my_uz_android.ui.components.TopBarActionIcon
 
 @Composable
 internal fun DetailsScaffold(
@@ -24,32 +30,74 @@ internal fun DetailsScaffold(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    ) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            topBar = {
-                TopAppBar(
-                    title = "",
-                    navigationIcon = R.drawable.ic_close,
-                    isNavigationIconFilled = true,
-                    onNavigationClick = onBackClick,
-                    containerColor = Color.Transparent,
-                    actions = actions
-                )
-            }
-        ) { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                content = content
+    SheetSurface(
+        title = "",
+        onCloseClick = onBackClick,
+        actions = actions
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            content = content
+        )
+    }
+}
+
+@Composable
+internal fun DetailsMenuActions(
+    onEditClick: () -> Unit,
+    onDuplicateClick: () -> Unit,
+    onDeleteClick: () -> Unit
+) {
+    var showMenu by remember { mutableStateOf(false) }
+
+    TopBarActionIcon(
+        icon = R.drawable.ic_edit,
+        isFilled = true,
+        onClick = onEditClick
+    )
+    Box {
+        TopBarActionIcon(
+            icon = R.drawable.ic_dots_vertical,
+            isFilled = true,
+            onClick = { showMenu = true }
+        )
+        DropdownMenu(
+            expanded = showMenu,
+            onDismissRequest = { showMenu = false }
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.btn_duplicate)) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_copy),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                },
+                onClick = {
+                    showMenu = false
+                    onDuplicateClick()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.btn_delete), color = MaterialTheme.colorScheme.error) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_trash),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(20.dp)
+                    )
+                },
+                onClick = {
+                    showMenu = false
+                    onDeleteClick()
+                }
             )
         }
     }
@@ -106,7 +154,9 @@ internal fun DetailsInfoRow(
     label: String?,
     value: String,
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
-    isMultiline: Boolean = false
+    isMultiline: Boolean = false,
+    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    isValueHighlight: Boolean = false
 ) {
     Row(
         modifier = Modifier
@@ -117,7 +167,7 @@ internal fun DetailsInfoRow(
         Icon(
             painter = painterResource(id = iconRes),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = iconTint,
             modifier = Modifier
                 .padding(top = if (isMultiline) 3.dp else 0.dp)
                 .size(22.dp)
@@ -134,7 +184,11 @@ internal fun DetailsInfoRow(
             }
             Text(
                 text = value.ifEmpty { "-" },
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                style = if (isValueHighlight) {
+                    MaterialTheme.typography.titleLarge
+                } else {
+                    MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
+                },
                 color = valueColor
             )
         }

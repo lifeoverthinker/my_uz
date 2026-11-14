@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -44,7 +43,6 @@ import com.example.my_uz_android.ui.components.PreviewTopAppBar
 import com.example.my_uz_android.ui.components.SubgroupFilterDialog
 import com.example.my_uz_android.ui.components.TeacherInfoDialog
 import com.example.my_uz_android.ui.screens.calendar.components.ScheduleView
-import com.example.my_uz_android.ui.theme.MyUZTheme
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.compose.weekcalendar.rememberWeekCalendarState
 import com.kizitonwose.calendar.core.atStartOfMonth
@@ -360,40 +358,6 @@ fun SchedulePreviewScreenContent(
             selectedSubgroups = selectedSubgroups,
             onDismiss = { showSubgroupFilter = false },
             onSelectionChange = { selectedSubgroups = it }
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun SchedulePreviewScreenPreview() {
-    MyUZTheme {
-        SchedulePreviewScreenContent(
-            classes = listOf(
-                ClassEntity(
-                    id = 1,
-                    subjectName = "Programowanie Obiektowe",
-                    classType = "Wykład",
-                    teacherName = "Dr inż. Jan Kowalski",
-                    room = "A-2 101",
-                    startTime = "08:15",
-                    endTime = "09:45",
-                    date = LocalDate.now().toString(),
-                    dayOfWeek = 1,
-                    groupCode = "12IN",
-                    subgroup = "L1"
-                )
-            ),
-            tasks = emptyList(),
-            classColorMap = emptyMap(),
-            planName = "Dr inż. Jan Kowalski",
-            isFavorite = false,
-            isTeacher = true,
-            teacherData = null,
-            isLoading = false,
-            onBackClick = {},
-            onFavoriteClick = {},
-            onClassClick = {}
         )
     }
 }

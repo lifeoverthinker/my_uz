@@ -54,12 +54,12 @@
     <string name="dzisiaj">Dzisiaj</string>
     <string name="jutro">Jutro</string>
 
-    <!-- Index / Indeks -->
+    <!-- Index -->
     <string name="index_screen_title">Indeks</string>
     <string name="tab_grades">Oceny</string>
     <string name="tab_absences">Nieobecności</string>
 
-    <!-- Oceny -->
+    <!-- Grades -->
     <string name="subject_grades_title">Oceny</string>
     <string name="subject_grades_empty_title">Czysta karta! 📖</string>
     <string name="subject_grades_empty_subtitle">Startujesz od zera</string>
@@ -81,13 +81,14 @@
     <string name="no_grades">Brak ocen</string>
     <string name="add_grade">Dodaj ocenę</string>
 
-    <!-- Szczegóły Oceny -->
+    <!-- Grade details -->
     <string name="grade_details_empty_title">Brak danych oceny</string>
     <string name="grade_details_empty_message">Nie udało się pobrać szczegółów tej oceny.</string>
     <string name="activity_plus">Aktywność (+)</string>
     <string name="label_grade_single">Ocena</string>
     <string name="label_points_activity">Punkty / Aktywność</string>
     <string name="grade_weight_format">Ocena • Waga: %1$s</string>
+    <string name="grade_points_format">%1$s pkt</string>
     <string name="label_subject_details">Przedmiot</string>
     <string name="label_class_type_details">Rodzaj zajęć</string>
     <string name="label_comment">Komentarz</string>
@@ -121,8 +122,12 @@
     <string name="chip_oral_answer">Odpowiedź ustna</string>
     <string name="chip_report">Referat</string>
     <string name="chip_other">Inne</string>
+    <string name="placeholder_grade_title">np. Kolokwium 1</string>
+    <string name="placeholder_grade_comment">Dodatkowe informacje, uwagi...</string>
+    <string name="grade_activity_decrease">Odejmij</string>
+    <string name="grade_activity_increase">Dodaj</string>
 
-    <!-- Nieobecności -->
+    <!-- Absences -->
     <string name="add_absence">Dodaj nieobecność</string>
     <string name="edit_limit">Zmień limit</string>
     <string name="edit_limit_message">Podaj maksymalną liczbę nieobecności dla tych zajęć:</string>
@@ -138,7 +143,7 @@
     <string name="label_absence_date">Data nieobecności</string>
     <string name="label_reason_optional">Powód / Notatka (opcjonalnie)</string>
 
-    <!-- Dialogi -->
+    <!-- Dialogs -->
     <string name="delete_confirmation_title">Potwierdź usunięcie</string>
     <string name="delete_confirmation_message">Czy na pewno chcesz usunąć tę %1$s? Te zmiany są nieodwracalne.</string>
     <string name="item_type_grade">ocenę</string>

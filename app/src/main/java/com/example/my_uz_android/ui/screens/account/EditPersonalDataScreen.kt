@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.my_uz_android.R
@@ -28,7 +27,6 @@ import com.example.my_uz_android.data.models.UserCourseEntity
 import com.example.my_uz_android.data.models.UserGender
 import com.example.my_uz_android.ui.AppViewModelProvider
 import com.example.my_uz_android.ui.components.TopAppBar
-import com.example.my_uz_android.ui.theme.MyUZTheme
 import androidx.compose.ui.res.stringResource
 
 @Composable
@@ -351,42 +349,5 @@ fun EditPersonalDataScreenContent(
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun EditPersonalDataScreenPreview() {
-    MyUZTheme {
-        EditPersonalDataScreenContent(
-            userName = "Jan",
-            userSurname = "Kowalski",
-            selectedGender = UserGender.STUDENT,
-            groupSearchQuery = "",
-            selectedGroup = "11-INF-ZI-S",
-            availableSubgroups = listOf("L1", "L2", "C1", "C2"),
-            selectedSubgroups = setOf("L1", "C2"),
-            additionalUserCourses = listOf(
-                UserCourseEntity(id = 1, groupCode = "12-MAT-S", fieldOfStudy = "Wczytywanie...", selectedSubgroup = "C1")
-            ),
-            additionalSubgroupsMap = mapOf(
-                "12-MAT-S" to listOf("L1", "C1", "C2")
-            ),
-            filteredGroups = emptyList(),
-            isLoading = false,
-            loadingSubgroupsFor = setOf(),
-            fieldOfStudy = "Informatyka",
-            isSavedFeedback = true,
-            onNavigateBack = {},
-            onUserNameChange = {},
-            onUserSurnameChange = {},
-            onGenderSelect = {},
-            onGroupSearchQueryChange = {},
-            onGroupSelect = {},
-            onClearMainGroup = {},
-            onToggleSubgroup = {},
-            onRemoveAdditionalCourse = {},
-            onUpdateAdditionalSubgroup = { _, _ -> }
-        )
     }
 }

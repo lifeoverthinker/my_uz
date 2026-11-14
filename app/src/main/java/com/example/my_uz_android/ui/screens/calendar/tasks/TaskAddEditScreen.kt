@@ -3,7 +3,6 @@ package com.example.my_uz_android.ui.screens.calendar.tasks
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -12,20 +11,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.my_uz_android.R
+import com.example.my_uz_android.ui.components.AppDropdownMenu
+import com.example.my_uz_android.ui.components.AppFieldShape
+import com.example.my_uz_android.ui.components.ClickableFieldRow
 import com.example.my_uz_android.ui.components.DatePicker
+import com.example.my_uz_android.ui.components.FormCard
 import com.example.my_uz_android.ui.components.SaveActionButton
+import com.example.my_uz_android.ui.components.SheetSurface
+import com.example.my_uz_android.ui.components.SwitchRow
 import com.example.my_uz_android.ui.components.TimePicker
-import com.example.my_uz_android.ui.components.TopAppBar
-import com.example.my_uz_android.ui.theme.MyUZTheme
+import com.example.my_uz_android.ui.components.appOutlinedTextFieldColors
 import com.example.my_uz_android.util.ClassTypeUtils
 import java.text.SimpleDateFormat
 import java.time.Instant
@@ -113,128 +112,6 @@ fun TaskAddEditScreenRoute(
     )
 }
 
-@Composable
-private fun appOutlinedTextFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = MaterialTheme.colorScheme.primary,
-    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-    focusedLabelColor = MaterialTheme.colorScheme.primary,
-    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    focusedContainerColor = MaterialTheme.colorScheme.background,
-    unfocusedContainerColor = MaterialTheme.colorScheme.background,
-    cursorColor = MaterialTheme.colorScheme.primary
-)
-
-private val AppFieldShape = RoundedCornerShape(16.dp)
-
-@Composable
-private fun FormCard(
-    modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = AppFieldShape,
-        color = containerColor
-    ) {
-        Column(content = content)
-    }
-}
-
-@Composable
-private fun SwitchRow(
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    iconRes: Int? = null
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (iconRes != null) {
-                Icon(
-                    painter = painterResource(iconRes),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-            }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-
-@Composable
-private fun ClickableFieldRow(
-    label: String,
-    value: String,
-    iconRes: Int?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow
-) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(AppFieldShape)
-            .clickable(onClick = onClick),
-        shape = AppFieldShape,
-        color = containerColor
-    ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (iconRes != null) {
-                    Icon(
-                        painter = painterResource(iconRes),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                }
-                Column {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 1.dp
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TaskAddEditScreen(
@@ -277,20 +154,13 @@ fun TaskAddEditScreen(
 
     val scrollState = rememberScrollState()
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = if (isEditMode) stringResource(R.string.task_edit_title) else stringResource(R.string.task_add_title),
-                navigationIcon = R.drawable.ic_close,
-                isNavigationIconFilled = true,
-                onNavigationClick = onBackClick,
-                actions = {
-                    SaveActionButton(
-                        onClick = onSaveClick,
-                        enabled = title.isNotBlank()
-                    )
-                }
+    SheetSurface(
+        title = if (isEditMode) stringResource(R.string.task_edit_title) else stringResource(R.string.task_add_title),
+        onCloseClick = onBackClick,
+        actions = {
+            SaveActionButton(
+                onClick = onSaveClick,
+                enabled = title.isNotBlank()
             )
         }
     ) { paddingValues ->
@@ -299,7 +169,7 @@ fun TaskAddEditScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .verticalScroll(scrollState)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -310,22 +180,22 @@ fun TaskAddEditScreen(
                 )
 
                 val quickTypes = listOf(
-                    stringResource(R.string.chip_colloquium) to "Kolokwium",
-                    stringResource(R.string.chip_exam) to "Egzamin",
-                    stringResource(R.string.chip_entrance_test) to "Wejściówka",
-                    stringResource(R.string.chip_project) to "Projekt",
-                    stringResource(R.string.chip_presentation) to "Prezentacja",
-                    stringResource(R.string.chip_report) to "Referat",
-                    stringResource(R.string.chip_homework) to "Zadanie domowe",
-                    stringResource(R.string.chip_oral_answer) to "Odpowiedź ustna"
+                    stringResource(R.string.chip_colloquium),
+                    stringResource(R.string.chip_exam),
+                    stringResource(R.string.chip_entrance_test),
+                    stringResource(R.string.chip_project),
+                    stringResource(R.string.chip_presentation),
+                    stringResource(R.string.chip_report),
+                    stringResource(R.string.chip_homework),
+                    stringResource(R.string.chip_oral_answer)
                 )
 
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(quickTypes) { (label, value) ->
+                    items(quickTypes) { type ->
                         FilterChip(
-                            selected = selectedQuickType == value,
-                            onClick = { onQuickTypeSelect(value) },
-                            label = { Text(label) }
+                            selected = selectedQuickType == type,
+                            onClick = { onQuickTypeSelect(type) },
+                            label = { Text(type) }
                         )
                     }
                 }
@@ -510,40 +380,6 @@ fun TaskAddEditScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AppDropdownMenu(
-    label: String,
-    selectedOption: String,
-    options: List<String>,
-    onOptionSelected: (String) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
-        OutlinedTextField(
-            value = selectedOption,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(type = MenuAnchorType.PrimaryNotEditable, enabled = true),
-            colors = appOutlinedTextFieldColors(),
-            shape = AppFieldShape
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(option) },
-                    onClick = { onOptionSelected(option); expanded = false }
-                )
-            }
-        }
-    }
-}
-
 private fun formatDate(timestamp: Long): String =
     SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault())
         .format(Date(timestamp))
@@ -551,43 +387,3 @@ private fun formatDate(timestamp: Long): String =
 
 private fun formatDateShort(timestamp: Long): String =
     SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date(timestamp))
-
-@Preview(showBackground = true)
-@Composable
-private fun TaskAddEditScreenPreview() {
-    MyUZTheme {
-        TaskAddEditScreen(
-            isEditMode = false,
-            selectedQuickType = "Projekt",
-            onQuickTypeSelect = {},
-            title = "Przeczytać rozdział 4",
-            onTitleChange = {},
-            isAllDay = false,
-            onAllDayChange = {},
-            selectedDateMillis = System.currentTimeMillis(),
-            onDateChange = {},
-            selectedHour = 14,
-            selectedMinute = 30,
-            onTimeChange = { _, _ -> },
-            hasReminder = true,
-            onHasReminderChange = {},
-            reminderDateMillis = System.currentTimeMillis(),
-            onReminderDateChange = {},
-            reminderHour = 12,
-            reminderMinute = 0,
-            onReminderTimeChange = { _, _ -> },
-            selectedSubject = "Programowanie",
-            onSubjectChange = {},
-            subjectsList = listOf("Programowanie", "Matematyka", "Fizyka"),
-            selectedClassType = "L",
-            onClassTypeChange = {},
-            classTypesList = listOf("W", "L", "C"),
-            priority = 1,
-            onPriorityChange = {},
-            description = "Powtórzyć materiał i przygotować notatki.",
-            onDescriptionChange = {},
-            onSaveClick = {},
-            onBackClick = {}
-        )
-    }
-}

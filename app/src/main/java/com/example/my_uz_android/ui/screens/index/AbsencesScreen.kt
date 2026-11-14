@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.my_uz_android.R
 import com.example.my_uz_android.data.models.AbsenceEntity
 import com.example.my_uz_android.ui.components.AbsencesEmptyState
+import com.example.my_uz_android.ui.components.DeleteConfirmationDialog
 import com.example.my_uz_android.util.ClassTypeUtils
 import java.time.Instant
 import java.time.ZoneId
@@ -349,29 +350,6 @@ fun LimitEditDialog(
         confirmButton = {
             TextButton(onClick = { onConfirm(textValue.toIntOrNull() ?: currentLimit) }) {
                 Text(stringResource(R.string.btn_confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.btn_cancel))
-            }
-        }
-    )
-}
-
-@Composable
-fun DeleteConfirmationDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-    itemType: String
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.delete_confirmation_title)) },
-        text = { Text(stringResource(R.string.delete_confirmation_message, itemType)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.btn_delete), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {

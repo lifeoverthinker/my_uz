@@ -137,6 +137,7 @@ fun StorysetAttribution() {
     val annotatedLinkString = buildAnnotatedString {
         withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)) {
             append(prefix)
+            append(" ")
         }
         pushStringAnnotation(tag = "storyset", annotation = "https://storyset.com/online")
         withStyle(

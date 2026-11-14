@@ -5,13 +5,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.my_uz_android.R
 import com.example.my_uz_android.data.models.ClassEntity
 import com.example.my_uz_android.ui.AppViewModelProvider
 import com.example.my_uz_android.ui.screens.calendar.CalendarViewModel
-import com.example.my_uz_android.ui.theme.MyUZTheme
 import com.example.my_uz_android.ui.theme.getAppBackgroundColor
 import com.example.my_uz_android.util.ClassTypeUtils
 import java.time.DayOfWeek
@@ -101,9 +99,12 @@ fun ClassDetailsContent(
                 )
             }
         } else {
-            val groupInfo = buildString {
-                append(classEntity.groupCode)
-                if (!classEntity.subgroup.isNullOrBlank()) append(" (Podgrupa: ${classEntity.subgroup})")
+            val groupCode = classEntity.groupCode.toString()
+            val subgroup = classEntity.subgroup
+            val groupInfo = if (subgroup.isNullOrBlank()) {
+                groupCode
+            } else {
+                stringResource(R.string.label_subgroup_format, groupCode, subgroup)
             }
             if (groupInfo.isNotBlank()) {
                 DetailsInfoRow(
@@ -118,33 +119,6 @@ fun ClassDetailsContent(
             iconRes = R.drawable.ic_stand,
             label = stringResource(R.string.label_class_type_details),
             value = ClassTypeUtils.getFullName(classEntity.classType)
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun ClassDetailsContentPreview() {
-    MyUZTheme {
-        ClassDetailsContent(
-            classEntity = ClassEntity(
-                id = 1,
-                subjectName = "Algorytmy i Struktury Danych",
-                classType = "W",
-                room = "A-101",
-                startTime = "08:15",
-                endTime = "09:45",
-                dayOfWeek = 1,
-                date = "2026-04-02",
-                groupCode = "INF-1A",
-                subgroup = "1",
-                teacherName = "dr Jan Kowalski",
-                teacherEmail = "jan.kowalski@uczelnia.pl",
-                teacherInstitute = "Instytut Informatyki",
-                colorHex = "#3D84FF"
-            ),
-            onBackClick = {},
-            isTeacherPlan = false
         )
     }
 }

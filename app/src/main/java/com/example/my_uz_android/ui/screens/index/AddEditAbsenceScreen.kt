@@ -3,31 +3,29 @@ package com.example.my_uz_android.ui.screens.index
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.my_uz_android.R
+import com.example.my_uz_android.ui.components.AppDropdownMenu
+import com.example.my_uz_android.ui.components.AppFieldShape
+import com.example.my_uz_android.ui.components.ClickableFieldRow
 import com.example.my_uz_android.ui.components.DatePicker
-import com.example.my_uz_android.ui.components.TopAppBar
-import com.example.my_uz_android.ui.theme.MyUZTheme
+import com.example.my_uz_android.ui.components.FormCard
+import com.example.my_uz_android.ui.components.SaveActionButton
+import com.example.my_uz_android.ui.components.SheetSurface
+import com.example.my_uz_android.ui.components.SwitchRow
+import com.example.my_uz_android.ui.components.appOutlinedTextFieldColors
 import com.example.my_uz_android.util.ClassTypeUtils
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import androidx.compose.ui.res.stringResource
 
 @Composable
 fun AbsenceAddEditScreenRoute(
@@ -85,73 +83,6 @@ fun AbsenceAddEditScreenRoute(
     )
 }
 
-@Composable
-private fun absenceOutlinedTextFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = MaterialTheme.colorScheme.primary,
-    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-    focusedLabelColor = MaterialTheme.colorScheme.primary,
-    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    focusedContainerColor = MaterialTheme.colorScheme.surface,
-    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-    cursorColor = MaterialTheme.colorScheme.primary
-)
-
-private val AbsenceAppShape = RoundedCornerShape(16.dp)
-
-@Composable
-private fun AbsenceClickableFieldRow(
-    label: String,
-    value: String,
-    iconRes: Int?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(AbsenceAppShape)
-            .clickable(onClick = onClick),
-        shape = AbsenceAppShape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
-    ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (iconRes != null) {
-                    Icon(
-                        painter = painterResource(iconRes),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                }
-                Column {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 1.dp
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AbsenceAddEditScreen(
@@ -174,226 +105,105 @@ fun AbsenceAddEditScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    ) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            topBar = {
-                TopAppBar(
-                    title = if (isEditMode) stringResource(R.string.edit_absence_title) else stringResource(R.string.add_absence_title),
-                    navigationIcon = R.drawable.ic_close,
-                    isNavigationIconFilled = true,
-                    onNavigationClick = onNavigateBack,
-                    actions = {
-                        Button(
-                            onClick = onSaveClick,
-                            modifier = Modifier
-                                .padding(end = 8.dp)
-                                .heightIn(min = 48.dp),
-                            enabled = selectedSubject.isNotBlank() && selectedClassType.isNotBlank()
-                        ) {
-                            Text(stringResource(R.string.btn_save), style = MaterialTheme.typography.labelLarge)
-                        }
-                    },
-                    containerColor = Color.Transparent
-                )
-            }
-        ) { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .verticalScroll(scrollState)
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                AbsenceClickableFieldRow(
-                    label = stringResource(R.string.label_absence_date),
-                    value = formatAbsenceAddEditDate(dateMillis),
-                    iconRes = R.drawable.ic_calendar,
-                    onClick = { showDatePicker = true }
-                )
-
-                AbsenceAppDropdownMenu(
-                    label = stringResource(R.string.label_subject_field),
-                    selectedOption = selectedSubject,
-                    options = subjectsList,
-                    onOptionSelected = onSubjectChange,
-                    iconRes = R.drawable.ic_book_open
-                )
-
-                AnimatedVisibility(
-                    visible = selectedSubject.isNotEmpty() && classTypesList.isNotEmpty(),
-                    enter = expandVertically(),
-                    exit = shrinkVertically()
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(R.string.label_class_type_field),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            classTypesList.forEach { type ->
-                                FilterChip(
-                                    selected = selectedClassType == type,
-                                    onClick = { onClassTypeChange(type) },
-                                    label = { Text(ClassTypeUtils.getFullName(type)) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    ),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onExcusedChange(!isExcused) }
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_check),
-                                contentDescription = null,
-                                tint = if (isExcused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(
-                                text = stringResource(R.string.status_excused),
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                        }
-                        Switch(
-                            checked = isExcused,
-                            onCheckedChange = onExcusedChange
-                        )
-                    }
-                }
-
-                OutlinedTextField(
-                    value = reason,
-                    onValueChange = onReasonChange,
-                    label = { Text(stringResource(R.string.label_reason_optional)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 3,
-                    colors = absenceOutlinedTextFieldColors(),
-                    shape = AbsenceAppShape
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-        }
-
-        if (showDatePicker) {
-            DatePicker(
-                date = dateMillis,
-                onDateSelected = {
-                    onDateChange(it)
-                    showDatePicker = false
-                },
-                onDismiss = { showDatePicker = false }
+    SheetSurface(
+        title = if (isEditMode) stringResource(R.string.edit_absence_title) else stringResource(R.string.add_absence_title),
+        onCloseClick = onNavigateBack,
+        actions = {
+            SaveActionButton(
+                onClick = onSaveClick,
+                enabled = selectedSubject.isNotBlank() && selectedClassType.isNotBlank()
             )
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AbsenceAppDropdownMenu(
-    label: String,
-    selectedOption: String,
-    options: List<String>,
-    onOptionSelected: (String) -> Unit,
-    iconRes: Int? = null
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = !expanded }
-    ) {
-        OutlinedTextField(
-            value = selectedOption,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            leadingIcon = iconRes?.let {
-                {
-                    Icon(
-                        painter = painterResource(it),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+    ) { paddingValues ->
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(MenuAnchorType.PrimaryNotEditable, true),
-            colors = absenceOutlinedTextFieldColors(),
-            shape = AbsenceAppShape
-        )
-
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScroll(scrollState)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(option) },
-                    onClick = {
-                        onOptionSelected(option)
-                        expanded = false
+            ClickableFieldRow(
+                label = stringResource(R.string.label_absence_date),
+                value = formatAbsenceAddEditDate(dateMillis),
+                iconRes = R.drawable.ic_calendar,
+                onClick = { showDatePicker = true }
+            )
+
+            AppDropdownMenu(
+                label = stringResource(R.string.label_subject_field),
+                selectedOption = selectedSubject,
+                options = subjectsList,
+                onOptionSelected = onSubjectChange,
+                iconRes = R.drawable.ic_book_open
+            )
+
+            AnimatedVisibility(
+                visible = selectedSubject.isNotEmpty() && classTypesList.isNotEmpty(),
+                enter = expandVertically(),
+                exit = shrinkVertically()
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.label_class_type_field),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        classTypesList.forEach { type ->
+                            FilterChip(
+                                selected = selectedClassType == type,
+                                onClick = { onClassTypeChange(type) },
+                                label = { Text(ClassTypeUtils.getFullName(type)) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            )
+                        }
                     }
+                }
+            }
+
+            FormCard {
+                SwitchRow(
+                    label = stringResource(R.string.status_excused),
+                    checked = isExcused,
+                    onCheckedChange = onExcusedChange,
+                    iconRes = R.drawable.ic_check
                 )
             }
+
+            OutlinedTextField(
+                value = reason,
+                onValueChange = onReasonChange,
+                label = { Text(stringResource(R.string.label_reason_optional)) },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 3,
+                colors = appOutlinedTextFieldColors(),
+                shape = AppFieldShape
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+
+    if (showDatePicker) {
+        DatePicker(
+            date = dateMillis,
+            onDateSelected = {
+                onDateChange(it)
+                showDatePicker = false
+            },
+            onDismiss = { showDatePicker = false }
+        )
     }
 }
 
 private fun formatAbsenceAddEditDate(millis: Long): String {
     return SimpleDateFormat("dd MMMM yyyy", Locale.getDefault()).format(Date(millis))
-}
-
-@Preview(showBackground = true)
-@Composable
-fun AbsenceAddEditScreenPreview() {
-    MyUZTheme {
-        AbsenceAddEditScreen(
-            isEditMode = false,
-            selectedSubject = "Matematyka",
-            onSubjectChange = {},
-            subjectsList = listOf("Matematyka", "Fizyka"),
-            selectedClassType = "W",
-            onClassTypeChange = {},
-            classTypesList = listOf("W", "L"),
-            dateMillis = System.currentTimeMillis(),
-            onDateChange = {},
-            isExcused = false,
-            onExcusedChange = {},
-            reason = "",
-            onReasonChange = {},
-            onSaveClick = {},
-            onNavigateBack = {}
-        )
-    }
 }
