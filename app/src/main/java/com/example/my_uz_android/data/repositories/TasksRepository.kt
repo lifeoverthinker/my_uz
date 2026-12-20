@@ -38,7 +38,7 @@ class TasksRepository(
                 .joinToString("")
 
             val request = SharedTaskRequest(shareId = code, payload = payloadJson)
-            supabase.postgrest["shared_tasks"].insert(request)
+            supabase.postgrest["zadania_wspoldzielone"].insert(request)
             NetworkResult.Success(code)
         } catch (e: Exception) {
             NetworkResult.Error("Błąd udostępniania: ${e.localizedMessage}")
@@ -47,7 +47,7 @@ class TasksRepository(
 
     suspend fun importTasks(code: String): NetworkResult<List<TaskEntity>> {
         return try {
-            val result = supabase.postgrest["shared_tasks"]
+            val result = supabase.postgrest["zadania_wspoldzielone"]
                 .select { filter { eq("share_id", code.trim().uppercase()) } }
                 .decodeSingleOrNull<SharedTaskRequest>()
 
