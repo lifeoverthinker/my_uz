@@ -309,7 +309,7 @@ class UniversityRepository(
     suspend fun getGroupsForSearch(): NetworkResult<List<GroupSearchMeta>> {
         return try {
             val result = supabase.from("grupy")
-                .select(columns = Columns.raw("nazwa, kod, kierunki:kierunek_id(nazwa)"))
+                .select(columns = Columns.raw("nazwa, kierunki:kierunek_id(nazwa)"))
                 .decodeList<GroupSearchDto>()
                 .mapNotNull { dto ->
                     val code = dto.code?.trim().orEmpty()
