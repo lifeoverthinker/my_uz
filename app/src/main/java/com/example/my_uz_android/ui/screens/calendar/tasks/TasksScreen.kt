@@ -168,18 +168,21 @@ fun TasksScreen(
             if (selectedTasks.isNotEmpty()) selectedTasks = emptySet()
             return@LaunchedEffect
         }
-
+    
         val visibleIds = tasks
             .asSequence()
             .filter { task -> if (selectedTab == 0) !task.isCompleted else task.isCompleted }
             .map { it.id }
             .toSet()
-
+    
+        val hadSelection = selectedTasks.isNotEmpty()
         val reconciledSelection = selectedTasks.intersect(visibleIds)
+    
         if (reconciledSelection != selectedTasks) {
             selectedTasks = reconciledSelection
         }
-        if (selectedTasks.isEmpty()) {
+    
+        if (hadSelection && reconciledSelection.isEmpty()) {
             isSelectionMode = false
         }
     }
