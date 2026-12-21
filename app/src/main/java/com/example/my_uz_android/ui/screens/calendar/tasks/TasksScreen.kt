@@ -538,7 +538,7 @@ fun TasksList(
         groupedTasks.forEach { (month, tasks) ->
             item {
                 Text(
-                    text = month.month.getDisplayName(JavaTextStyle.FULL, Locale.getDefault())
+                    text = month.month.getDisplayName(JavaTextStyle.FULL_STANDALONE, Locale.getDefault())
                         .replaceFirstChar { it.titlecase() } + " ${month.year}",
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                     style = TextStyle(
