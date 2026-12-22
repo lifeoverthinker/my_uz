@@ -265,27 +265,40 @@ class GradesViewModel(
             .filter { normalizeGroupCode(it.groupCode) in activeCodes }
             .map { it.fieldOfStudy?.ifBlank { it.groupCode } ?: it.groupCode }
             .distinct()
-
-        val gradesByCourseName = activeGradesWithGroup.groupBy { (_, groupCode) ->
-            if (groupCode == null || groupCode == archiveGroupCode) {
-                "Dodatkowe / Inne"
-            } else {
-                val c = courseMap[groupCode]
-                c?.fieldOfStudy?.ifBlank { c.groupCode } ?: c?.groupCode ?: groupCode
-            }
+        
+        val subjectsForActiveCourses = subjects.filter { subject ->
+            subject.courseName in activeCourseNames
         }
-
+        
+        val overallRaw = GradeCalculator.calculateAverage(
+            subjectsForActiveCourses.map { it.average }
+        )
+        
         val courseAverages = buildList {
             activeCourseNames.forEach { courseName ->
-                val gradesForCourse = gradesByCourseName[courseName].orEmpty().map { it.first }
-                val avgRaw = GradeCalculator.calculateGPA(gradesForCourse)
-                add(courseName to if (avgRaw > 0.0) avgRaw else null)
+                val subjectAverages = subjectsForActiveCourses
+                    .filter { it.courseName == courseName }
+                    .map { it.average }
+        
+                val avgRaw = GradeCalculator.calculateAverage(subjectAverages)
+        
+                add(
+                    courseName to if (avgRaw > 0.0) avgRaw else null
+                )
             }
-
-            if (gradesByCourseName.containsKey("Dodatkowe / Inne")) {
-                val gradesForArchive = gradesByCourseName["Dodatkowe / Inne"].orEmpty().map { it.first }
-                val avgRaw = GradeCalculator.calculateGPA(gradesForArchive)
-                add("Dodatkowe / Inne" to if (avgRaw > 0.0) avgRaw else null)
+        
+            val archiveSubjects = subjects.filter {
+                it.courseName == "Dodatkowe / Inne"
+            }
+        
+            if (archiveSubjects.isNotEmpty()) {
+                val avgRaw = GradeCalculator.calculateAverage(
+                    archiveSubjects.map { it.average }
+                )
+        
+                add(
+                    "Dodatkowe / Inne" to if (avgRaw > 0.0) avgRaw else null
+                )
             }
         }.sortedBy { it.first.lowercase() }
 
