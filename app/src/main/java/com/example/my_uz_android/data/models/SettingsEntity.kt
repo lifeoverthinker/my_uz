@@ -36,7 +36,8 @@ data class SettingsEntity(
     val themeMode: String = ThemeMode.SYSTEM.name,
     val offlineModeEnabled: Boolean = false,
     val classColorsJson: String = "{}",
-
+    val absenceLimitsJson: String = "{}",
+    
     val notificationsEnabled: Boolean = true,
     val notificationsClasses: Boolean = true,
     val notificationClassTimeBefore: Int = 15,
