@@ -161,19 +161,27 @@ class GradesViewModel(
             val typeKey = subjectTypeKey(grade.subjectName, grade.classType)
             val allGroupsForTypeKey = subjectTypeToAllGroups[typeKey].orEmpty()
             val activeGroupsForTypeKey = subjectTypeToActiveGroups[typeKey].orEmpty()
-
+        
             if (allGroupsForTypeKey.isNotEmpty()) {
-                val resolvedGroup = activeGroupsForTypeKey.sorted().firstOrNull() ?: return@mapNotNull null
+                if (activeGroupsForTypeKey.isEmpty()) return@mapNotNull null
+        
+                val resolvedGroup = activeGroupsForTypeKey.singleOrNull()
                 return@mapNotNull grade to resolvedGroup
             }
-
+        
             val subjectKey = normalizeSubject(grade.subjectName)
             val allGroupsForSubject = subjectToAllGroups[subjectKey].orEmpty()
             val activeGroupsForSubject = subjectToActiveGroups[subjectKey].orEmpty()
-
-            if (allGroupsForSubject.isEmpty()) return@mapNotNull grade to null
-
-            val resolvedGroup = activeGroupsForSubject.sorted().firstOrNull() ?: return@mapNotNull null
+        
+            if (allGroupsForSubject.isEmpty()) {
+                return@mapNotNull grade to null
+            }
+        
+            if (activeGroupsForSubject.isEmpty()) {
+                return@mapNotNull null
+            }
+        
+            val resolvedGroup = activeGroupsForSubject.singleOrNull()
             grade to resolvedGroup
         }
 
