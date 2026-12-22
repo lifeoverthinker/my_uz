@@ -257,10 +257,6 @@ class GradesViewModel(
             )
         }.sortedWith(compareBy<SubjectState>({ it.courseName.lowercase() }, { it.name.lowercase() }))
 
-        val overallRaw = GradeCalculator.calculateAverage(
-            subjectsForActiveCourses.map { it.average }
-        )
-
         val activeCourseNames = allCoursesForUi
             .filter { normalizeGroupCode(it.groupCode) in activeCodes }
             .map { it.fieldOfStudy?.ifBlank { it.groupCode } ?: it.groupCode }
