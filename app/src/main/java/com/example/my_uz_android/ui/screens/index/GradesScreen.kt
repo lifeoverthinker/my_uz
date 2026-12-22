@@ -102,7 +102,7 @@ fun GradesScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 Text(
-                                    text = uiState.average?.let { String.format("%.1f", it) } ?: "-",
+                                    text = uiState.average?.let { String.format("%.2f", it) } ?: "-",
                                     style = TextStyle(fontWeight = FontWeight.Normal, fontSize = 24.sp),
                                     color = MaterialTheme.colorScheme.onPrimary
                                 )
@@ -128,7 +128,7 @@ fun GradesScreen(
                                             modifier = Modifier.weight(1f)
                                         )
                                         Text(
-                                            text = avg?.let { String.format("%.1f", it) } ?: "-",
+                                            text = avg?.let { String.format("%.2f", it) } ?: "-",
                                             style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
                                             color = MaterialTheme.colorScheme.onPrimary
                                         )
@@ -224,7 +224,7 @@ private fun ExpandableSubjectGradeCard(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = subject.average?.let { String.format("%.1f", it) } ?: "-",
+                            text = subject.average?.let { String.format("%.2f", it) } ?: "-",
                             style = TextStyle(fontWeight = FontWeight(400), fontSize = 22.sp, lineHeight = 28.sp),
                             color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center
@@ -316,7 +316,7 @@ private fun ExpandableSubjectGradeCard(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = classType.average?.let { String.format("%.1f", it) } ?: "-",
+                                    text = classType.average?.let { String.format("%.2f", it) } ?: "-",
                                     style = TextStyle(fontWeight = FontWeight(400), fontSize = 22.sp, lineHeight = 28.sp),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
