@@ -225,7 +225,7 @@ class GradesViewModel(
                 )
             }
 
-            val subjAvgRaw = GradeCalculator.calculateGPA(gradesForSubject)
+            val subjAvgRaw = GradeCalculator.calculateAverage(typeStates.map { it.average })
             val mappedGroup = bucketKey.groupCode
                 ?: subjectToActiveGroups[bucketKey.subjectKey].orEmpty().sorted().firstOrNull()
                 ?: subjectToAllGroups[bucketKey.subjectKey].orEmpty().sorted().firstOrNull()
@@ -249,7 +249,9 @@ class GradesViewModel(
             )
         }.sortedWith(compareBy<SubjectState>({ it.courseName.lowercase() }, { it.name.lowercase() }))
 
-        val overallRaw = GradeCalculator.calculateGPA(activeGrades)
+        val overallRaw = GradeCalculator.calculateAverage(
+            subjectsForActiveCourses.map { it.average }
+        )
 
         val activeCourseNames = allCoursesForUi
             .filter { normalizeGroupCode(it.groupCode) in activeCodes }
