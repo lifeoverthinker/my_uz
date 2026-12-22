@@ -11,6 +11,8 @@ import com.example.my_uz_android.data.repositories.ClassRepository
 import com.example.my_uz_android.data.repositories.SettingsRepository
 import com.example.my_uz_android.data.repositories.UserCourseRepository
 import com.example.my_uz_android.util.SubgroupMatcher
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -44,7 +46,15 @@ class AbsencesViewModel(
     private val userCourseRepository: UserCourseRepository
 ) : ViewModel() {
 
-    private val _limits = MutableStateFlow<Map<String, Int>>(emptyMap())
+    private val gson = Gson()
+    
+    private val limitsFlow: Flow<Map<String, Int>> =
+        settingsRepository.getSettingsStream()
+            .map { settings ->
+                parseAbsenceLimits(settings?.absenceLimitsJson)
+            }
+            .distinctUntilChanged()
+    
     private val _selectedGroups = MutableStateFlow<Set<String>>(emptySet())
     private var isGroupsInitialized = false
 
@@ -55,7 +65,7 @@ class AbsencesViewModel(
     private val absencesDataFlow: Flow<List<SubjectAbsences>> = combine(
         absenceRepository.getAllAbsencesStream(),
         classRepository.getAllClassesStream(),
-        _limits,
+        limitsFlow,
         userCourseRepository.getAllUserCoursesStream(),
         settingsRepository.getSettingsStream(),
         _selectedGroups
@@ -109,7 +119,29 @@ class AbsencesViewModel(
 
     fun updateLimit(subjectName: String, classType: String, newLimit: Int) {
         val key = normalizeLimitKeyAbsencesVm(subjectName, classType)
-        _limits.update { it + (key to newLimit) }
+    
+        viewModelScope.launch {
+            val settings = settingsRepository.getSettingsOnce() ?: return@launch
+            val updatedLimits =
+                parseAbsenceLimits(settings.absenceLimitsJson).toMutableMap()
+    
+            updatedLimits[key] = newLimit
+    
+            settingsRepository.insertSettings(
+                settings.copy(
+                    absenceLimitsJson = gson.toJson(updatedLimits)
+                )
+            )
+        }
+    }
+
+    private fun parseAbsenceLimits(json: String?): Map<String, Int> {
+        return try {
+            val type = object : TypeToken<Map<String, Int>>() {}.type
+            gson.fromJson<Map<String, Int>>(json ?: "{}", type) ?: emptyMap()
+        } catch (_: Exception) {
+            emptyMap()
+        }
     }
 
     private fun buildSubjectAbsences(
