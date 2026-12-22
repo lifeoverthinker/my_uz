@@ -16,4 +16,9 @@ object GradeCalculator {
         val weightSum = validGrades.sumOf { it.weight }
         return if (weightSum > 0) sum / weightSum else 0.0
     }
+    
+    fun calculateAverage(values: List<Double?>): Double {
+        val validValues = values.filterNotNull().filter { it > 0.0 }
+        return if (validValues.isEmpty()) 0.0 else validValues.average()
+    }
 }
