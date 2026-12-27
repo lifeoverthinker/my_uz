@@ -13,8 +13,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -53,7 +55,8 @@ class ScheduleSearchViewModel(
     private var allGroupsIndex: List<GroupSearchIndexItemScheduleSearchVM> = emptyList()
     private var allTeachers: List<TeacherDetailsDto> = emptyList()
 
-    private val queryFlow = MutableStateFlow("")
+    private val queryFlow = MutableStateFlow("") 
+    private val searchDataLoaded = MutableStateFlow(false)
 
     private val remoteGroupsCache = mutableMapOf<String, List<String>>()
 
@@ -114,21 +117,18 @@ class ScheduleSearchViewModel(
 
             _uiState.update { it.copy(isLoading = false) }
 
-            val existingQuery = _uiState.value.searchQuery
-            if (existingQuery.isNotBlank()) {
-                performSearchScheduleSearchVM(existingQuery)
-            }
+            searchDataLoaded.value = true
         }
     }
 
     private fun observeQueryChangesScheduleSearchVM() {
         viewModelScope.launch {
-            queryFlow
-                .debounce(220)
-                .distinctUntilChanged()
-                .collect { query ->
-                    performSearchScheduleSearchVM(query)
-                }
+            combine(queryFlow, searchDataLoaded) { query, _ ->
+                query
+            }.collectLatest { query ->
+                delay(220)
+                performSearchScheduleSearchVM(query)
+            }
         }
     }
 
@@ -206,14 +206,19 @@ class ScheduleSearchViewModel(
     private suspend fun fetchRemoteGroupsScheduleSearchVM(query: String): List<String> {
         val cacheKey = query.lowercase()
         remoteGroupsCache[cacheKey]?.let { return it }
-
-        val result = when (val remote = universityRepository.searchGroups(query)) {
-            is NetworkResult.Success -> (remote.data ?: emptyList())
-            is NetworkResult.Error -> emptyList()
+    
+        val remote = withTimeoutOrNull(8000L) {
+            universityRepository.searchGroups(query)
         }
-
-        remoteGroupsCache[cacheKey] = result
-        return result
+    
+        return when (remote) {
+            is NetworkResult.Success -> {
+                val result = remote.data ?: emptyList()
+                remoteGroupsCache[cacheKey] = result
+                result
+            }
+            else -> emptyList()
+        }
     }
 
     private fun buildGroupSearchableTextsScheduleSearchVM(group: GroupSearchMeta): List<String> {
