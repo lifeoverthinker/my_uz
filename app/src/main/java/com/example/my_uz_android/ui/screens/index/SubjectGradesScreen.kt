@@ -140,7 +140,15 @@ fun SubjectGradesScreen(
 
         val totalPoints = allGrades.map { it.first }.filter { it.isPoints }.sumOf { it.grade }
         val activitiesCount = allGrades.map { it.first }.count { it.grade == -1.0 }
-        val overallAverage = subject.average?.let { String.format("%.2f", it) } ?: "-"
+        val displayedAverage = if (normalizedTypeFilter.isNullOrBlank()) {     
+            subject.average 
+        } else {     
+            visibleTypes.singleOrNull()?.average 
+        }  
+        
+        val overallAverage = displayedAverage?.let {     
+            String.format("%.2f", it) 
+        } ?: "-"
         val pointsText = if (totalPoints % 1.0 == 0.0) totalPoints.toInt().toString() else totalPoints.toString()
 
         LazyColumn(
