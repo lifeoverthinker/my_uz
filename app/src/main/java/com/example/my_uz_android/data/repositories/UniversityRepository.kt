@@ -8,6 +8,7 @@ import com.example.my_uz_android.util.NetworkResult
 import com.example.my_uz_android.util.NotificationHelper
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.query.Columns
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -247,15 +248,39 @@ class UniversityRepository(
         return try {
             val result = supabase.from("grupy")
                 .select(columns = Columns.raw("nazwa, kierunki!inner(nazwa)")) {
-                    filter { or { ilike("nazwa", "%$query%"); ilike("kierunki.nazwa", "%$query%") } }
-                }.decodeList<GroupCodeDto>().mapNotNull { it.code }.distinct().sorted()
+                    filter {
+                        or {
+                            ilike("nazwa", "%$query%")
+                            ilike("kierunki.nazwa", "%$query%")
+                        }
+                    }
+                }.decodeList<GroupCodeDto>()
+                .mapNotNull { it.code }
+                .distinct()
+                .sorted()
+    
             NetworkResult.Success(result)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             try {
-                val fallback = supabase.from("grupy").select { filter { ilike("nazwa", "%$query%") } }
-                    .decodeList<GroupCodeDto>().mapNotNull { it.code }.distinct().sorted()
+                val fallback = supabase.from("grupy")
+                    .select {
+                        filter {
+                            ilike("nazwa", "%$query%")
+                        }
+                    }
+                    .decodeList<GroupCodeDto>()
+                    .mapNotNull { it.code }
+                    .distinct()
+                    .sorted()
+    
                 NetworkResult.Success(fallback)
-            } catch (e2: Exception) { NetworkResult.Error("Błąd wyszukiwania grup.") }
+            } catch (e2: CancellationException) {
+                throw e2
+            } catch (e2: Exception) {
+                NetworkResult.Error("Błąd wyszukiwania grup.")
+            }
         }
     }
 
