@@ -8,18 +8,17 @@ import com.example.my_uz_android.data.repositories.GroupSearchMeta
 import com.example.my_uz_android.data.repositories.TeacherDetailsDto
 import com.example.my_uz_android.data.repositories.UniversityRepository
 import com.example.my_uz_android.util.NetworkResult
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.text.Normalizer
 
 data class SearchUiState(
@@ -43,7 +42,6 @@ private data class GroupSearchIndexItemScheduleSearchVM(
     val searchableTexts: List<String>
 )
 
-@OptIn(FlowPreview::class)
 class ScheduleSearchViewModel(
     private val universityRepository: UniversityRepository,
     private val favoritesRepository: FavoritesRepository
@@ -55,19 +53,25 @@ class ScheduleSearchViewModel(
     private var allGroupsIndex: List<GroupSearchIndexItemScheduleSearchVM> = emptyList()
     private var allTeachers: List<TeacherDetailsDto> = emptyList()
 
-    private val queryFlow = MutableStateFlow("") 
-    private val searchDataLoaded = MutableStateFlow(false)
+    private val queryFlow = MutableStateFlow("")
 
     private val remoteGroupsCache = mutableMapOf<String, List<String>>()
 
     init {
         observeFavoritesScheduleSearchVM()
-        preloadSearchDataScheduleSearchVM()
         observeQueryChangesScheduleSearchVM()
     }
 
     fun onQueryChange(query: String) {
-        _uiState.update { it.copy(searchQuery = query) }
+        if (query == queryFlow.value) return
+
+        _uiState.update {
+            it.copy(
+                searchQuery = query,
+                searchResults = emptyList(),
+                isLoading = true
+            )
+        }
         queryFlow.value = query
     }
 
@@ -86,47 +90,41 @@ class ScheduleSearchViewModel(
         }
     }
 
-    private fun preloadSearchDataScheduleSearchVM() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+    private suspend fun preloadSearchDataScheduleSearchVM() = coroutineScope {
+        _uiState.update { it.copy(isLoading = true) }
 
-            val groupsDeferred = async { universityRepository.getGroupsForSearch() }
-            val teachersDeferred = async { universityRepository.getAllTeachersWithDetails() }
+        val groupsDeferred = async { universityRepository.getGroupsForSearch() }
+        val teachersDeferred = async { universityRepository.getAllTeachersWithDetails() }
 
-            val groupsRes = groupsDeferred.await()
-            val teachersRes = teachersDeferred.await()
+        val groupsRes = groupsDeferred.await()
+        val teachersRes = teachersDeferred.await()
 
-            if (groupsRes is NetworkResult.Success) {
-                val groups = (groupsRes.data ?: emptyList())
-                    .filter { it.code.isNotBlank() }
-                    .distinctBy { it.code }
+        if (groupsRes is NetworkResult.Success) {
+            val groups = (groupsRes.data ?: emptyList())
+                .filter { it.code.isNotBlank() }
+                .distinctBy { it.code }
 
-                allGroupsIndex = groups.map { group ->
-                    GroupSearchIndexItemScheduleSearchVM(
-                        code = group.code,
-                        primaryStudyField = group.studyFields.firstOrNull { it.isNotBlank() },
-                        searchableTexts = buildGroupSearchableTextsScheduleSearchVM(group)
-                    )
-                }
+            allGroupsIndex = groups.map { group ->
+                GroupSearchIndexItemScheduleSearchVM(
+                    code = group.code,
+                    primaryStudyField = group.studyFields.firstOrNull { it.isNotBlank() },
+                    searchableTexts = buildGroupSearchableTextsScheduleSearchVM(group)
+                )
             }
+        }
 
-            if (teachersRes is NetworkResult.Success) {
-                allTeachers = (teachersRes.data ?: emptyList())
-                    .filter { !it.name.isNullOrBlank() }
-            }
-
-            _uiState.update { it.copy(isLoading = false) }
-
-            searchDataLoaded.value = true
+        if (teachersRes is NetworkResult.Success) {
+            allTeachers = (teachersRes.data ?: emptyList())
+                .filter { !it.name.isNullOrBlank() }
         }
     }
 
     private fun observeQueryChangesScheduleSearchVM() {
         viewModelScope.launch {
-            combine(queryFlow, searchDataLoaded) { query, _ ->
-                query
-            }.collectLatest { query ->
-                delay(220)
+            preloadSearchDataScheduleSearchVM()
+
+            queryFlow.collectLatest { query ->
+                if (query.isNotBlank()) delay(220)
                 performSearchScheduleSearchVM(query)
             }
         }
@@ -140,7 +138,11 @@ class ScheduleSearchViewModel(
             .filter { it.isNotBlank() }
 
         if (words.isEmpty()) {
-            _uiState.update { it.copy(searchResults = emptyList()) }
+            _uiState.update { state ->
+                if (state.searchQuery == query) {
+                    state.copy(searchResults = emptyList(), isLoading = false)
+                } else state
+            }
             return
         }
 
@@ -198,19 +200,24 @@ class ScheduleSearchViewModel(
                 )
             }
 
-        _uiState.update {
-            it.copy(searchResults = (matchedGroups + matchedTeachers).toList())
+        _uiState.update { state ->
+            if (state.searchQuery == query) {
+                state.copy(
+                    searchResults = (matchedGroups + matchedTeachers).toList(),
+                    isLoading = false
+                )
+            } else state
         }
     }
 
     private suspend fun fetchRemoteGroupsScheduleSearchVM(query: String): List<String> {
         val cacheKey = query.lowercase()
         remoteGroupsCache[cacheKey]?.let { return it }
-    
+
         val remote = withTimeoutOrNull(8000L) {
             universityRepository.searchGroups(query)
         }
-    
+
         return when (remote) {
             is NetworkResult.Success -> {
                 val result = remote.data ?: emptyList()
