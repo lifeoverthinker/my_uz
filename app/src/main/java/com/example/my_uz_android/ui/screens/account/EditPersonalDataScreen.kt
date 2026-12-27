@@ -27,7 +27,6 @@ import com.example.my_uz_android.data.models.UserCourseEntity
 import com.example.my_uz_android.data.models.UserGender
 import com.example.my_uz_android.ui.AppViewModelProvider
 import com.example.my_uz_android.ui.components.TopAppBar
-import com.example.my_uz_android.ui.components.DeleteConfirmationDialog
 import androidx.compose.ui.res.stringResource
 
 @Composable
@@ -111,21 +110,6 @@ fun EditPersonalDataScreenContent(
 ) {
     val focusManager = LocalFocusManager.current
     var expandedMenu by remember { mutableStateOf(false) }
-    var courseToDelete by remember { mutableStateOf<UserCourseEntity?>(null) }
-    
-    courseToDelete?.let { course ->
-        DeleteConfirmationDialog(
-            onConfirm = {
-                onRemoveAdditionalCourse(course)
-                courseToDelete = null
-            },
-            onDismiss = {
-                courseToDelete = null
-            },
-            itemType = course.groupCode,
-            messageRes = R.string.remove_additional_course_message
-        )
-    }
     
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -290,7 +274,7 @@ fun EditPersonalDataScreenContent(
                                 Text(course.fieldOfStudy ?: stringResource(R.string.edit_personal_data_additional_course_label), style = MaterialTheme.typography.titleSmall)
                                 Text(course.groupCode, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                             }
-                            IconButton(onClick = { courseToDelete = course }) {
+                            IconButton(onClick = { onRemoveAdditionalCourse(course) }) {
                                 Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.btn_delete), tint = MaterialTheme.colorScheme.error)
                             }
                         }
